@@ -1,7 +1,8 @@
 import FilterControls from './components/FilterControls';
 import TaskForm from './components/TaskForm';
 import TaskItem from './components/TaskItem';
-import { useState } from 'react';
+import LoadingOverlay from './components/LoadingOverlay';
+import { useEffect, useState } from 'react';
 
 interface Task {
   id: string;
@@ -11,16 +12,24 @@ interface Task {
 }
 
 const App = () => {
-  const [tasks, setTasks] = useState<Task[]>([
-    { id: '1', title: 'Học Redux Toolkit', completed: false, priority: 'high' },
-    { id: '2', title: 'Làm bài tập TS', completed: true, priority: 'medium' },
-  ]);
-
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [filters, setFilters] = useState({
     status: 'all',
     priority: 'all',
     search: '',
   });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    setTimeout(() => {
+      setTasks([
+        { id: '1', title: 'Học Redux Toolkit', completed: false, priority: 'high' },
+        { id: '2', title: 'Làm bài tập TS', completed: true, priority: 'medium' },
+      ]);
+      setLoading(false);
+    }, 2000);
+  }, []);
 
   const handleAdd = (title: string, priority: 'low' | 'medium' | 'high') => {
     setTasks([
@@ -51,7 +60,7 @@ const App = () => {
   });
 
   return (
-    <div className="max-w-2xl mx-auto p-6 bg-gray-100 min-h-screen">
+    <div className="max-w-2xl mx-auto p-6 bg-gray-100 min-h-screen relative">
       <h1 className="text-2xl font-bold mb-6 text-center">📝 Task Manager</h1>
       <TaskForm onAdd={handleAdd} />
       <FilterControls
@@ -72,6 +81,8 @@ const App = () => {
           />
         ))}
       </div>
+
+      {loading && <LoadingOverlay />}
     </div>
   );
 };

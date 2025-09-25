@@ -15,6 +15,7 @@ interface TaskFormProps {
 const TaskForm: React.FC<TaskFormProps> = ({ onAdd }) => {
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
+  const [error, setError] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,6 +23,9 @@ const TaskForm: React.FC<TaskFormProps> = ({ onAdd }) => {
       onAdd(title, priority);
       setTitle('');
       setPriority('medium');
+      setError(false);
+    } else {
+      setError(true);
     }
   };
 
@@ -36,13 +40,17 @@ const TaskForm: React.FC<TaskFormProps> = ({ onAdd }) => {
         size="small"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
+        error={error} 
+        helperText={error ? 'Công việc không được bỏ trống' : ''} 
         className="flex-1"
       />
       <FormControl size="small" className="w-36">
         <InputLabel>Ưu tiên</InputLabel>
         <Select
           value={priority}
-          onChange={(e) => setPriority(e.target.value as 'low' | 'medium' | 'high')}
+          onChange={(e) =>
+            setPriority(e.target.value as 'low' | 'medium' | 'high')
+          }
           label="Ưu tiên"
         >
           <MenuItem value="low">Thấp</MenuItem>
